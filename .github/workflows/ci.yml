@@ -19,7 +19,9 @@ jobs:
         with:
           node-version: 24
       - name: node --check
-        run: node --check lib/index.js lib/client.js lib/store.js
+        run: node --check lib/index.js lib/client.js lib/store.js lib/attachments.js
+      - name: attachments self-check
+        run: node scripts/attachments-check.mjs
 
   checkout-sync:
     name: checkout-sync
