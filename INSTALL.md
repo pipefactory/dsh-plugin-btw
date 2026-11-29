@@ -87,11 +87,13 @@ git config --global url."git@github.com:".insteadOf "https://github.com/"
 
 profile 装不了包时（离线、包管理器被锁、profile 只读）可以手放，代价是要自己挂载：
 
-1. 把整个 `dsh-plugin-btw/` 放进 `<profile>/node_modules/`，即 `<profile>/node_modules/dsh-plugin-btw/package.json` 存在：
+1. 把整个 checkout 放进 `<profile>/node_modules/`，并**把目录名落成 `dsh-plugin-btw`**，即 `<profile>/node_modules/dsh-plugin-btw/package.json` 存在：
 
    ```powershell
-   Copy-Item -Recurse dsh-plugin-btw "$env:USERPROFILE\.dsh\profiles\web\node_modules\"
+   Copy-Item -Recurse <checkout> "$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh-plugin-btw"
    ```
+
+   `<checkout>` 是这份代码所在的目录（本工作区里是 `D:\my-playground\dsh-plugin-btw\codebase`；克隆到别处时目录名可能是 `dsh-plugin-btw`）。命令里显式写了目标名，所以源目录叫什么都不会装成 `<profile>/node_modules/codebase`。
 
 2. 在 `<profile>/cordis.patch.yml` 末尾**顶格**追加：
 

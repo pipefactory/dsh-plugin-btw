@@ -20,6 +20,7 @@
 ### 修复
 
 - 文档没写「用 Git 地址装」为什么不成立：SCP 写法 `git@github.com:owner/repo.git` 会被插件管理器原样交给 `pnpm add`，pnpm 12 把 `github.com:` 当协议名报 `ERR_PNPM_UNSUPPORTED_PROTOCOL`；`git+ssh://` 仍按 HTTPS 解析，撞上 `ERR_PNPM_GIT_RESOLVE_FAILED` / `schannel: SEC_E_NO_CREDENTIALS`；`github:` 简写走匿名 HTTPS，私仓是 404。`INSTALL.md` 补了三条写法与两条前提的对照表。
+- 手动路线的复制命令原来写死源目录名 `dsh-plugin-btw`，在 checkout 叫 `codebase`（本工作区）时会复制错名甚至报路径不存在；改成 `<checkout>` 占位 + 显式目标名，同时补一句「落成 `dsh-plugin-btw`」的要求。
 
 ## [0.4.26] - 2026-11-29
 
