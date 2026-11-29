@@ -1,0 +1,33 @@
+{
+  "name": "dsh-plugin-btw",
+  "version": "0.4.26",
+  "private": true,
+  "description": "A side-question card for DSH: ask inside the composer, read the answer in a floating card, never touch the transcript. Every exchange is kept in storages/btw/<sessionId>.jsonl; the card browses them as a matrix, each exchange can be marked as a segment tail, and any exchange can be written to a temp markdown file and attached to the composer.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/client.js",
+    "lib/store.js",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-input-trigger",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "license": "MIT"
+}

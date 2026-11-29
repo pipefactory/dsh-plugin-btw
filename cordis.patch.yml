@@ -1,0 +1,10 @@
+# /btw — side questions in the Web GUI.
+#
+# `/btw <question>` in the composer opens a centered overlay card and streams an
+# answer computed from the session's completed turns only. The question and the
+# answer never enter the conversation and never reach the session log; no tools
+# run. Closing the card (Esc / Space) or refreshing the page drops the thread —
+# it lives in memory only.
+- insert:
+    - id: btw
+      name: 'dsh-plugin-btw'
