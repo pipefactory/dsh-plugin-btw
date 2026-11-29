@@ -11,7 +11,7 @@
 | 平台 | 只声明了 `dsh.client.platform: web`；Chromium 系浏览器验证过，Firefox / Safari 未验证 |
 | 包来源 | 包是 `private`、没上 npm 注册表，`dsh plugin add dsh-plugin-btw`（只写包名）解析不到；交给插件管理器的必须是**本地绝对路径**（推荐）或 **Git 地址** |
 
-依赖的宿主公开接口：`connection.fetch.register`、`sessions.get(...).deriveMessages()`、`llm`、`inputTriggers.registerSource`、`slots`、`conversation.createDrafts()` 与 `input.addAttachments()`、`MarkdownText`。升级 DSH 后如果插件不加载或卡片不出现，先逐项核对这些签名。
+依赖的宿主公开接口：`connection.fetch.register`、`sessions.get(...).deriveMessages()`、`llm`、`inputTriggers.registerSource`、`slots`、`conversation.createDrafts()` 与 `input.addAttachments()`、`MarkdownText`；0.6.0 起附件链路还用到 `inputTriggers` 的 `CommandClaim.attachments`、`sessions.binding()` + `conversation.input.for().setDraft/beginCommand`、`attachments.saveImages/readFileStream/imageLimits`、`fileUploads.resolve()`、`agents.get()`、`llm.resolveModelInfo().inputModalities`（全部经 `ctx.get` 可选读取）。升级 DSH 后如果插件不加载、卡片不出现、或带附件的随问报 `ATTACHMENTS_UNSUPPORTED`，先逐项核对这些签名。
 
 ## 一、装（一条命令）
 
