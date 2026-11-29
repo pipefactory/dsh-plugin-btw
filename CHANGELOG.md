@@ -6,20 +6,40 @@
 
 本仓库目前**没有 tag**，版本标题暂不带 compare 链接；`0.4.26` 的日期是**入库日**，不是上游发版日。更早版本的变化见文末「沿革」。
 
-## [Unreleased]
+## [0.5.0] - 2026-11-29
+
+`0.5.0` 给随问加了独立的默认模型/思考强度；jsonl 仍是 `v: 1`，历史记录不需要迁移。不设置时行为与 0.4.26 相同：跟随会话当前模型。
 
 ### 需动作
 
-- 装过的人不用重装：挂载方式没变，改动只在文档与安装入口。第一次装的，照 [INSTALL.md](INSTALL.md) 第一节用一条命令装，不要再手改 profile 的 `cordis.patch.yml`。
+- 升级者：替换 `<profile>/node_modules/dsh-plugin-btw`（或重新 `link:`），重启 DSH 并刷新页面。`storages/btw/*.jsonl` 不需要迁移；`settings.json` 不存在时按「跟随会话」。
+- 想固定随问模型：打开卡片页眉齿轮，选模型/强度；不想固定就保持「跟随会话」。
+- 装过的人不用重装：挂载方式没变；第一次装的照 [INSTALL.md](INSTALL.md) 第一节用一条命令装，不要再手改 profile 的 `cordis.patch.yml`。
+
+### 新增
+
+- 卡片页眉新增齿轮，可设置全局随问默认模型与思考强度，支持「跟随会话」；显式默认有圆点标记，悬停显示具体模型。
+- 新增 `<DSH_HOME>/storages/btw/settings.json`（全局一份），以及 `GET/POST /api/btw.settings`、`GET /api/btw.models`。
+- 模型菜单复用 DSH 输入框的交互：模型/强度两级、>4 个模型可搜索、provider 分组、失效组重试、键盘 ↑/↓/Enter/Tab/Esc。
+- 模型/强度失效时：模型类错误在页脚出现「设置」入口；强度失效自动降级到模型默认档，并在卡片里显示一行 warning。
+- 解析链接入会话 `modelSelection` 投影、部署默认 `agentDefaultModel.currentSelection()` 与目标模型的 `llm.resolveModelInfo()`。
 
 ### 变更
 
+- `/api/btw.ask` 的模型解析顺序改为：请求体显式路由 → btw 设置 → 会话投影 → `request/header` → `request/context` → 部署默认；`meta:true` 增加 `source`，`model` 帧可带 `warning`。
+- 上下文预算按**目标模型**的 `contextWindow` 计算（仍保留 190K 硬上限），不再沿用会话上一次请求的窗口。
+- 页眉模型胶囊仍是只读的历史模型；设置入口移到齿轮，避免把“本条”与“下一条”混在一起。
 - 安装入口从「拷进 `<profile>/node_modules` + 手写 `insert`」改成一条命令：`dsh plugin --profile web add <checkout 绝对路径>`。插件管理器写一条 `link:` 依赖，装完 reconcile 把 `dsh-plugin-btw` 补进 `dsh.profile.bundles`，包自带的 `cordis.patch.yml` 负责插入 `id: btw`，因此不需要手改 patch（`README.md`、`INSTALL.md`、wiki 的 Install 页同步）。
 - 卸载改成 `dsh plugin --profile web remove dsh-plugin-btw`；手动路线装的仍按原步骤删 `insert` 与目录。
 
 ### 修复
 
-- 文档没写「用 Git 地址装」为什么不成立：SCP 写法 `git@github.com:owner/repo.git` 会被插件管理器原样交给 `pnpm add`，pnpm 12 把 `github.com:` 当协议名报 `ERR_PNPM_UNSUPPORTED_PROTOCOL`；`git+ssh://` 仍按 HTTPS 解析，撞上 `ERR_PNPM_GIT_RESOLVE_FAILED` / `schannel: SEC_E_NO_CREDENTIALS`；`github:` 简写走匿名 HTTPS，私仓是 404。`INSTALL.md` 补了三条写法与两条前提的对照表。
+- `/model` 切换后、未发普通消息就用 `/btw`，仍用旧模型；现在优先读 `modelSelection` 投影的 `next ?? lastUsed`。
+- 请求体的 `reasoningEffort` 被忽略；现在生效，非法值降级到目标模型 `defaultEffort` 并带 warning。
+- 空白会话没有 `request/header` 时直接 409；现在回退部署默认模型，仍解析不到才报 `MODEL_UNRESOLVED`。
+- 设置文件带 UTF-8 BOM 时 `JSON.parse` 失败并回退跟随；现在读取时剥掉 BOM。
+- 卡片是 `content-box` 且 `width:100%`，窄视口下右侧（包括新加的齿轮）被裁切；改为 `box-sizing:border-box`。
+- 安装文档没写「用 Git 地址装」为什么不成立：SCP 写法 `git@github.com:owner/repo.git` 会被插件管理器原样交给 `pnpm add`，pnpm 12 把 `github.com:` 当协议名报 `ERR_PNPM_UNSUPPORTED_PROTOCOL`；`git+ssh://` 仍按 HTTPS 解析，撞上 `ERR_PNPM_GIT_RESOLVE_FAILED` / `schannel: SEC_E_NO_CREDENTIALS`；`github:` 简写走匿名 HTTPS，私仓是 404。`INSTALL.md` 补了三条写法与两条前提的对照表。
 - 手动路线的复制命令原来写死源目录名 `dsh-plugin-btw`，在 checkout 叫 `codebase`（本工作区）时会复制错名甚至报路径不存在；改成 `<checkout>` 占位 + 显式目标名，同时补一句「落成 `dsh-plugin-btw`」的要求。
 
 ## [0.4.26] - 2026-11-29
