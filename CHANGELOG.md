@@ -37,6 +37,7 @@
 - `/model` 切换后、未发普通消息就用 `/btw`，仍用旧模型；现在优先读 `modelSelection` 投影的 `next ?? lastUsed`。
 - 请求体的 `reasoningEffort` 被忽略；现在生效，非法值降级到目标模型 `defaultEffort` 并带 warning。
 - 空白会话没有 `request/header` 时直接 409；现在回退部署默认模型，仍解析不到才报 `MODEL_UNRESOLVED`。
+- 齿轮菜单在部分宿主席位下被随问卡片遮挡；菜单改到卡片所在的 overlay 层内渲染，避免宿主 stacking context 压过 body 级 portal。
 - 设置文件带 UTF-8 BOM 时 `JSON.parse` 失败并回退跟随；现在读取时剥掉 BOM。
 - 卡片是 `content-box` 且 `width:100%`，窄视口下右侧（包括新加的齿轮）被裁切；改为 `box-sizing:border-box`。
 - 安装文档没写「用 Git 地址装」为什么不成立：SCP 写法 `git@github.com:owner/repo.git` 会被插件管理器原样交给 `pnpm add`，pnpm 12 把 `github.com:` 当协议名报 `ERR_PNPM_UNSUPPORTED_PROTOCOL`；`git+ssh://` 仍按 HTTPS 解析，撞上 `ERR_PNPM_GIT_RESOLVE_FAILED` / `schannel: SEC_E_NO_CREDENTIALS`；`github:` 简写走匿名 HTTPS，私仓是 404。`INSTALL.md` 补了三条写法与两条前提的对照表。
