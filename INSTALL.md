@@ -110,7 +110,7 @@ dsh plugin --profile web add "git+ssh://git@github.com:pipefactory/dsh-plugin-bt
 2. 点更新 → 确认框写明从哪个版本到哪个版本 → 插件管理器先停掉旧版、再装目标版本；**装失败会自动把旧版装回来**。
 3. 装了 `hmr` 的 profile（标准 profile 默认有）不需要重启，页面按宿主事件刷新；没有 `hmr` 时会提示重启后生效。
 
-两个已知边界：比对发生在**打开/刷新插件页**时，不是后台轮询；刚发布的版本可能因 pnpm 的 `minimumReleaseAge` 在几天内还看不到。
+两个已知边界：比对发生在**打开/刷新插件页**时，不是后台轮询，也不会在角落弹提示；若 profile 的 pnpm 启用了 `minimumReleaseAge`，安装/更新时 pnpm 会提示把该版本加入 `minimumReleaseAgeExclude`（DSH 的安装输出会列出具体条目）。
 
 ## 五、生效并校验
 
