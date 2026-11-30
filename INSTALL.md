@@ -189,6 +189,7 @@ dsh plugin --profile web remove @pipefactory/dsh-plugin-btw
 | 整个 GUI 白屏 / 重复 `id: btw` | 手写 `insert` 与 `dsh.profile.bundles` 各挂了一次 | 只留一处：管理器装的就删掉手写的 `insert`，手动装的就从 bundles 里摘掉 |
 | 白屏，但日志说重复声明（`Identifier 'PLUGIN_ID' has already been declared`） | 另一个客户端插件在顶层声明了同名变量 | 卸载最近装的那个插件，重启刷新 |
 | 插件页一直显示「所有插件均为最新版本」，但 npm 上已经发了新版 | pnpm 的 `minimumReleaseAge` 还没放过这个版本，或页面缓存 | 等一两天再刷新插件页；必要时 `pnpm view @pipefactory/dsh-plugin-btw time` 看发布时间 |
+| 插件页显示已启用，但 `/` 菜单没有「随问」 | 客户端半没有注册成功：最常见是浏览器还在用改名前的页面缓存，其次是客户端模块 id 与包名不一致 | 强刷页面（`Ctrl+Shift+R`）；仍不行就看 DevTools Console 是否有 `duplicate factory registration` / `already executed without registering`——有就是包装错了版本（0.7.0 有此缺陷，升到 0.7.1 起） |
 | 敲 `/btw` 没反应 | 浏览器半还是旧缓存 | 刷新页面（不是重启 DSH）；Host 半改动才需要重启或重载 profile patch |
 | 卡片出现，但历史是空的 | 之前没有成功写入记录 | 看 `storages/btw/` 是否有该会话的 jsonl；没有说明 Host 半没生效 |
 

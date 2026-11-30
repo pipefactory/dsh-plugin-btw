@@ -6,6 +6,24 @@
 
 本仓库的版本以 git tag `vX.Y.Z` 标记，完整发版记录在运营仓库的 `releases/` 下；`0.4.26` 的日期是**入库日**，不是上游发版日。更早版本的变化见文末「沿革」。
 
+## [0.7.1] - 2026-11-30
+
+`0.7.1` 修 0.7.0 的回归：客户端半的模块工厂 id 没跟着包名改成 scoped 名，浏览器里整块客户端半被模块系统丢弃，`/` 菜单与 `/bt` 都不再有「随问」。Host 半、`/api/btw.*` 路由与记录一直正常。
+
+### 需动作
+
+- 已装 0.7.0 的：升级到 0.7.1（插件页「可更新」，或 `dsh plugin --profile web add @pipefactory/dsh-plugin-btw@0.7.1`），重启 `dsh web` 并强刷页面。
+- 数据无迁移：`storages/btw/`、`settings.json`、附件库都不动。
+
+### 修复
+
+- `lib/client.js`：`PLUGIN_ID` 由 `dsh-plugin-btw` 改为 `@pipefactory/dsh-plugin-btw`，与 `package.json.name` 一致。客户端模块系统按包名匹配工厂 id，旧值让该半报 `duplicate factory registration for "dsh-plugin-btw"` 与 `already executed without registering "@pipefactory/dsh-plugin-btw"` 后被丢弃，于是插件没有 UI。
+- 新增 `scripts/module-id-check.mjs`：断言模块工厂 id 等于包名，可在本地或发布前手动跑；CI 接线需要带 `workflow` 权限的 token，另行处理（见 #20）。
+
+### 新增
+
+- `INSTALL.md` 排错表补一行「插件页已启用，但 `/` 菜单没有「随问」」，指向 Console 报错与页面缓存。
+
 ## [0.7.0] - 2026-11-30
 
 `0.7.0` 把包发布到 npm 公共注册表（`@pipefactory/dsh-plugin-btw`），让 DSH 插件管理器能原生探测新版本并一键更新。安装入口从「本地路径 / Git 地址」变成「一条包名命令」；插件运行时行为、`/api/btw.*` 各路由、jsonl 与卡片交互都没有变化。
