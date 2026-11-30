@@ -4,7 +4,31 @@
 
 分类固定、顺序固定：**需动作 → 新增 → 变更 → 弃用 → 移除 → 修复 → 安全**。每条写「什么条件下、谁能观察到、变化多大」，一行一件事，不写「若干修复」。
 
-本仓库目前**没有 tag**，版本标题暂不带 compare 链接；`0.4.26` 的日期是**入库日**，不是上游发版日。更早版本的变化见文末「沿革」。
+本仓库的版本以 git tag `vX.Y.Z` 标记，完整发版记录在运营仓库的 `releases/` 下；`0.4.26` 的日期是**入库日**，不是上游发版日。更早版本的变化见文末「沿革」。
+
+## [0.7.0] - 2026-11-30
+
+`0.7.0` 把包发布到 npm 公共注册表（`@pipefactory/dsh-plugin-btw`），让 DSH 插件管理器能原生探测新版本并一键更新。安装入口从「本地路径 / Git 地址」变成「一条包名命令」；插件运行时行为、`/api/btw.*` 各路由、jsonl 与卡片交互都没有变化。
+
+### 需动作
+
+- 无需数据迁移：`storages/btw/` 的记录与设置、附件库位置都不变。
+- 宿主半需要重启（模块名变了），客户端半刷新页面即可。
+
+### 新增
+
+- 发布到 npm：`@pipefactory/dsh-plugin-btw`，`publishConfig.access = "public"`；`repository`/`homepage`/`bugs`/`keywords` 一并补齐。
+- 插件管理器原生更新：从 npm 安装的副本会在打开插件页时比对版本，出现「可更新」与「更新到 x.y.z」；确认后先停旧版再装新版，失败自动装回旧版，`hmr` 已挂载时无需重启。
+- 安装文档新增「更新」一节，以及 registry 来源的排错项（`E404`/镜像未同步、`minimumReleaseAge` 延迟）。
+
+### 变更
+
+- 包名与模块名 `dsh-plugin-btw` → `@pipefactory/dsh-plugin-btw`；`cordis.patch.yml` 的 row `name`、`dsh.profile.bundles` 条目、手动路线的 `node_modules/@pipefactory/dsh-plugin-btw` 路径同步。
+- `README`、`INSTALL`、wiki 的安装入口改为一条 npm 命令；本地绝对路径（改代码）与 Git 地址（未发布的提交）降为备选，并注明这两种来源不参与插件页的版本探测。
+
+### 移除 / 弃用
+
+- `private: true`，以及「包没上 npm 注册表、只写包名解析不到」的旧说明。
 
 ## [0.6.1] - 2026-11-30
 

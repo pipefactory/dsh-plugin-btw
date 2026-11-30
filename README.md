@@ -1,15 +1,15 @@
-# 随问（`dsh-plugin-btw`）
+# 随问（`@pipefactory/dsh-plugin-btw`）
 
 在对话旁边问一句，答案浮在卡片上，**不进入对话，也不发给主 Agent**。
 
 ```sh
-# 1) 把 checkout 的绝对路径交给插件管理器（web 换成你的 profile 名）
-dsh plugin --profile web add /path/to/dsh-plugin-btw/codebase
+# 1) 从 npm 装（web 换成你的 profile 名）
+dsh plugin --profile web add @pipefactory/dsh-plugin-btw
 
 # 2) 重启 dsh web，刷新浏览器，在输入框敲 / 应看到「随问」一行
 ```
 
-装好后：`/` 菜单多一行「随问」；在输入框敲 `/btw 问题` 回车，答案出现在卡片里；卡片关掉后对话没有任何变化。`link:` 记进 profile 后不用再手改 `cordis.patch.yml`——包自带的 patch 会挂载它。Windows 写法、Git 地址安装（公开仓可匿名 HTTPS）、校验、卸载、删记录见 [INSTALL.md](INSTALL.md)。
+装好后：`/` 菜单多一行「随问」；在输入框敲 `/btw 问题` 回车，答案出现在卡片里；卡片关掉后对话没有任何变化。插件页会随注册表版本给出「可更新」提示，点一下即可升级。改代码用本地绝对路径安装，未发布的提交也可以用 Git 地址装——Windows 写法、三种来源、校验、更新、卸载、删记录见 [INSTALL.md](INSTALL.md)。
 
 - [第一次用：一个真实的随问](#第一次用一个真实的随问)
 - [卡片上有什么](#卡片上有什么)
