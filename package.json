@@ -1,7 +1,6 @@
 {
-  "name": "dsh-plugin-btw",
-  "version": "0.6.1",
-  "private": true,
+  "name": "@pipefactory/dsh-plugin-btw",
+  "version": "0.7.0",
   "description": "A side-question card for DSH: ask inside the composer, read the answer in a floating card, never touch the transcript. A question can carry composer attachments — text files are inlined into the prompt, images become image blocks. Every exchange is kept in storages/btw/<sessionId>.jsonl; the card browses them as a matrix, each exchange can be marked as a segment tail, and any exchange can be written to a temp markdown file and attached to the composer.",
   "type": "module",
   "main": "lib/index.js",
@@ -32,5 +31,25 @@
       ]
     }
   },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pipefactory/dsh-plugin-btw.git",
+    "directory": "codebase"
+  },
+  "homepage": "https://github.com/pipefactory/dsh-plugin-btw#readme",
+  "bugs": {
+    "url": "https://github.com/pipefactory/dsh-plugin-btw/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "side-question",
+    "web"
+  ],
+  "author": "pipefactory (https://github.com/pipefactory)",
   "license": "MIT"
 }
