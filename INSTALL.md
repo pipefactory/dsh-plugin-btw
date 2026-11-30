@@ -18,7 +18,7 @@
 `<profile>` 指 `dsh` 的 profile 名，常见是 `web`。把 checkout 的**绝对路径**交给插件管理器：
 
 ```powershell
-dsh plugin --profile web add D:\my-playground\dsh-plugin-btw\codebase
+dsh plugin --profile web add D:\path\to\dsh-plugin-btw\codebase
 ```
 
 ```sh
@@ -26,13 +26,13 @@ dsh plugin --profile web add D:\my-playground\dsh-plugin-btw\codebase
 dsh plugin --profile web add /path/to/dsh-plugin-btw/codebase
 ```
 
-正斜杠也认（`D:/my-playground/dsh-plugin-btw/codebase`），在 JSON 里比双反斜杠省事。跑完这一步就完事了，**不需要**再手改 `<profile>/cordis.patch.yml`。它做了三件事：
+正斜杠也认（`D:/path/to/dsh-plugin-btw/codebase`），在 JSON 里比双反斜杠省事。跑完这一步就完事了，**不需要**再手改 `<profile>/cordis.patch.yml`。它做了三件事：
 
-1. `<profile>/package.json` 的 `dependencies` 多一行 `"dsh-plugin-btw": "link:D:/my-playground/dsh-plugin-btw/codebase"`——`link:` 是指向 checkout 的软链，之后改代码不用重装；
+1. `<profile>/package.json` 的 `dependencies` 多一行 `"dsh-plugin-btw": "link:D:/path/to/dsh-plugin-btw/codebase"`——`link:` 是指向 checkout 的软链，之后改代码不用重装；
 2. `dsh.profile.bundles` 自动多一项 `dsh-plugin-btw`（插件管理器装完会 reconcile 一次，新装且声明了 `dsh.bundle` 的包自己登记）；
 3. 宿主挂载这个 bundle 时读包自带的 `cordis.patch.yml`，等价于以前手写的那段 `insert`，于是 `id: btw` 只有一处。
 
-想显式写软链形式就用 `add "link:D:/my-playground/dsh-plugin-btw/codebase"`，两种写法等价。重复执行同一条命令是幂等的；如果上一次是用另一种写法装的，pnpm 会提示 `Replaced "dsh-plugin-btw" … from a different source`——spec 字符串不同、指向同一个目录，可以忽略。
+想显式写软链形式就用 `add "link:D:/path/to/dsh-plugin-btw/codebase"`，两种写法等价。重复执行同一条命令是幂等的；如果上一次是用另一种写法装的，pnpm 会提示 `Replaced "dsh-plugin-btw" … from a different source`——spec 字符串不同、指向同一个目录，可以忽略。
 
 路径必须是绝对的：插件管理器会拒掉相对路径（`plugin-manager: a local path must be absolute: ...`），因为「当前目录」对浏览器里填进来的一行字没有意义。
 
@@ -54,34 +54,43 @@ dsh --profile web --dump-config | Select-String -Context 1 'id: btw'
 
 > **软链的代价**：移动或删掉 checkout 目录，profile 就指向空，`/` 菜单里的「随问」跟着消失——把 checkout 放回去，或换路径重装一次。
 
-## 二、Git 地址安装（换机器 / 团队共享）
+## 二、Git 地址安装（换机器 / 团队共享 / 公开访客）
 
-本包在私有仓 `git@github.com:pipefactory/dsh-plugin-btw.git` 上。插件管理器接受 Git 地址，但 pnpm 12 + 私有仓 + 沙箱 SSH 三者叠起来有几处坎，两条前提缺一条都会在 pnpm 那步失败：
+仓库已公开：`https://github.com/pipefactory/dsh-plugin-btw`，匿名 HTTPS 就能读。插件管理器把参数原样转给 pnpm，以下两种写法等价：
 
 ```powershell
-dsh plugin --profile web add "git+ssh://git@github.com/pipefactory/dsh-plugin-btw.git"
+# 显式 git+https（推荐给公开访客）
+dsh plugin --profile web add "git+https://github.com/pipefactory/dsh-plugin-btw.git"
+
+# GitHub 简写（pnpm 走 codeload 的匿名 HTTPS）
+dsh plugin --profile web add "github:pipefactory/dsh-plugin-btw"
 ```
 
-| 前提 | 检查 | 不满足时 |
+2026-11-30 在 pnpm 12.15.0 上实测：两种写法都能匿名解析并装到 `0.6.0`（`github:` 取默认分支最新提交；要固定版本可在 spec 后加 `#v0.6.0`）。包是 `private`、没上 npm 注册表，所以只写 `dsh-plugin-btw` 仍然解析不到。
+
+SSH 路线只在你有已登记的 key、或要访问私仓时才需要：
+
+```powershell
+dsh plugin --profile web add "git+ssh://git@github.com:pipefactory/dsh-plugin-btw.git"
+```
+
+| 路线 | 检查 | 不满足时 |
 |---|---|---|
-| Git 读得到私仓 | `git ls-remote git@github.com:pipefactory/dsh-plugin-btw.git` | `ERR_PNPM_GIT_RESOLVE_FAILED` + `git ls-remote failed`；沙箱里还可能是 `couldn't create signal pipe, Win32 error 5`（Git-for-Windows 的 ssh 在沙箱里起不来，改用 `C:/Windows/System32/OpenSSH/ssh.exe`） |
-| pnpm 改走 HTTPS 时 Git 能把它换回 SSH | `git config --get-regexp 'url\..*insteadof'` | `schannel: AcquireCredentialsHandle failed: SEC_E_NO_CREDENTIALS (0x8009030e)`——HTTPS 侧拿不到凭据 |
+| 匿名 HTTPS（公开仓默认） | `git ls-remote https://github.com/pipefactory/dsh-plugin-btw.git` | `ERR_PNPM_GIT_RESOLVE_FAILED` + `git ls-remote failed`；多为网络/代理问题 |
+| SSH（可选） | `git ls-remote git@github.com:pipefactory/dsh-plugin-btw.git` | 需要已登记的 key；沙箱里还可能是 `couldn't create signal pipe, Win32 error 5`（Git-for-Windows 的 ssh 在沙箱里起不来，改用 `C:/Windows/System32/OpenSSH/ssh.exe`） |
 
-第二条的修法就是 pnpm 自己在 help 里给的那句：
+如果本机把 HTTPS 全局改写成 SSH（`url."git@github.com:".insteadOf "https://github.com/"`），匿名 HTTPS 会被换回 SSH；用 `git config --get-regexp 'url\..*insteadof'` 查，必要时临时去掉改写。
 
-```powershell
-git config --global url."git@github.com:".insteadOf "https://github.com/"
-```
-
-### 三条 Git 写法各自的坑
+### 四条 Git 写法各自的坑
 
 | 写法 | 结果 |
 |---|---|
 | `git@github.com:pipefactory/dsh-plugin-btw.git` | `ERR_PNPM_UNSUPPORTED_PROTOCOL`：pnpm 12 把 `github.com:` 当成协议名。插件管理器把这个 spec **原样**转给 `pnpm add`，不会替它转成 URL 形式 |
-| `git+ssh://git@github.com/pipefactory/dsh-plugin-btw.git` | 不再报协议错，但 pnpm 12 一律按宿主的规范 HTTPS 地址解析，于是要么撞上表里第二条的 `schannel` 报错，要么去问私有仓的匿名地址 |
-| `github:pipefactory/dsh-plugin-btw` | 简写走 npm 的 GitHub 通道，取的是**匿名 HTTPS**；私仓匿名是 404，装不了 |
+| `git+https://github.com/pipefactory/dsh-plugin-btw.git` | 公开仓可用；pnpm 12 按 HTTPS 解析并走匿名 codeload |
+| `git+ssh://git@github.com:pipefactory/dsh-plugin-btw.git` | 公开仓也可用，但要求本机 SSH key 已登记；沙箱里另见上表的 ssh 问题 |
+| `github:pipefactory/dsh-plugin-btw` | 简写走 npm 的 GitHub 通道（匿名 HTTPS）。仓库公开后可用（实测 0.6.0）；私有仓匿名是 404 |
 
-所以在本机（Windows + 沙箱 + 私仓）能稳定走通的只有第一节的路径安装。Git 路线适合有凭据的 CI 或另一台已配好 SSH 的机器，配好上面两条前提再用。
+所以公开访客优先用 `git+https://` 或 `github:`；本机开发仍推荐第一节的路径安装（`link:` 指向 checkout，改代码即时生效）。
 
 ## 三、不用插件管理器的手动路线（最后手段）
 
@@ -93,7 +102,7 @@ profile 装不了包时（离线、包管理器被锁、profile 只读）可以�
    Copy-Item -Recurse <checkout> "$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh-plugin-btw"
    ```
 
-   `<checkout>` 是这份代码所在的目录（本工作区里是 `D:\my-playground\dsh-plugin-btw\codebase`；克隆到别处时目录名可能是 `dsh-plugin-btw`）。命令里显式写了目标名，所以源目录叫什么都不会装成 `<profile>/node_modules/codebase`。
+   `<checkout>` 是这份代码所在的目录（克隆后通常就叫 `dsh-plugin-btw`；本工作区里是 `codebase`）。命令里显式写了目标名，所以源目录叫什么都不会装成 `<profile>/node_modules/codebase`。
 
 2. 在 `<profile>/cordis.patch.yml` 末尾**顶格**追加：
 
@@ -149,9 +158,9 @@ dsh plugin --profile web remove dsh-plugin-btw
 
 | 现象 | 多半是 | 处理 |
 |---|---|---|
-| `ERR_PNPM_UNSUPPORTED_PROTOCOL`，`Unsupported protocol "github.com:"` | 给的是 `git@github.com:owner/repo.git` 这种 SCP 写法 | 改成本地绝对路径（第一节）；或按第二节配好改写成 `git+ssh://` |
-| `ERR_PNPM_GIT_RESOLVE_FAILED`，`git ls-remote failed` | pnpm 12 把 Git 依赖按 HTTPS 解析，而私仓只认 SSH；沙箱里的 ssh 还可能起不来 | 做第二节的 `insteadOf` 改写；沙箱里另把 `core.sshCommand` 指向 `C:/Windows/System32/OpenSSH/ssh.exe` |
-| `schannel: AcquireCredentialsHandle failed: SEC_E_NO_CREDENTIALS` | 同上，HTTPS 侧没有可用凭据 | 做 `insteadOf` 改写，或直接走路径安装 |
+| `ERR_PNPM_UNSUPPORTED_PROTOCOL`，`Unsupported protocol "github.com:"` | 给的是 `git@github.com:owner/repo.git` 这种 SCP 写法 | 改用 `git+https://github.com/pipefactory/dsh-plugin-btw.git`、`github:pipefactory/dsh-plugin-btw`（第二节），或本地绝对路径（第一节） |
+| `ERR_PNPM_GIT_RESOLVE_FAILED`，`git ls-remote failed` | 公开仓走匿名 HTTPS，失败多为网络/代理；仅私有仓才需要 SSH 凭据 | 先跑 `git ls-remote https://github.com/pipefactory/dsh-plugin-btw.git`；能通就重试，不能通查网络/代理 |
+| `schannel: AcquireCredentialsHandle failed: SEC_E_NO_CREDENTIALS` | 本机把 HTTPS 改写成 SSH，但没有可用 key | 去掉 `insteadOf` 改写，或配好 key 并确认 `git ls-remote git@github.com:pipefactory/dsh-plugin-btw.git` 能通 |
 | `plugin-manager: a local path must be absolute` | 路径写成了相对的 | 写完整盘符路径 |
 | `/` 菜单里没有「随问」 | bundle 没登记，或 `insert` 写到了另一个 profile | `dsh --profile web --dump-config` 查 `id: btw`；确认重启的是同一个 `dsh web` |
 | 整个 GUI 白屏 / 重复 `id: btw` | 手写 `insert` 与 `dsh.profile.bundles` 各挂了一次 | 只留一处：管理器装的就删掉手写的 `insert`，手动装的就从 bundles 里摘掉 |
