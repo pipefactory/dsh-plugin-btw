@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "随问（btw）",
+    "description": "Ask a side question from the composer: the answer appears in a floating card and never enters the conversation or reaches the main agent. Type /btw <question> and press Enter. Composer attachments can ride along; text files are inlined into the prompt and images become image blocks on models that accept them."
+  }
+}

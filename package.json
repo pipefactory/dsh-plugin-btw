@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-btw",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "description": "A side-question card for DSH: ask inside the composer, read the answer in a floating card, never touch the transcript. A question can carry composer attachments — text files are inlined into the prompt, images become image blocks. Every exchange is kept in storages/btw/<sessionId>.jsonl; the card browses them as a matrix, each exchange can be marked as a segment tail, and any exchange can be written to a temp markdown file and attached to the composer.",
   "type": "module",
@@ -8,7 +8,8 @@
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
   },
   "files": [
     "lib/index.js",
@@ -16,6 +17,7 @@
     "lib/store.js",
     "lib/attachments.js",
     "cordis.patch.yml",
+    "locale/*.json",
     "README.md"
   ],
   "dsh": {
