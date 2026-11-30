@@ -9,7 +9,7 @@ dsh plugin --profile web add /path/to/dsh-plugin-btw/codebase
 # 2) 重启 dsh web，刷新浏览器，在输入框敲 / 应看到「随问」一行
 ```
 
-装好后：`/` 菜单多一行「随问」；在输入框敲 `/btw 问题` 回车，答案出现在卡片里；卡片关掉后对话没有任何变化。`link:` 记进 profile 后不用再手改 `cordis.patch.yml`——包自带的 patch 会挂载它。Windows 写法、Git 地址安装的坑、校验、卸载、删记录见 [INSTALL.md](INSTALL.md)。
+装好后：`/` 菜单多一行「随问」；在输入框敲 `/btw 问题` 回车，答案出现在卡片里；卡片关掉后对话没有任何变化。`link:` 记进 profile 后不用再手改 `cordis.patch.yml`——包自带的 patch 会挂载它。Windows 写法、Git 地址安装（公开仓可匿名 HTTPS）、校验、卸载、删记录见 [INSTALL.md](INSTALL.md)。
 
 - [第一次用：一个真实的随问](#第一次用一个真实的随问)
 - [卡片上有什么](#卡片上有什么)
