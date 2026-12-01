@@ -26,6 +26,7 @@ import {
   imageTokens,
   looksBinary,
   normalizeAttachmentSummary,
+  replayRefOf,
 } from '../lib/attachments.js'
 
 let checks = 0
@@ -126,11 +127,35 @@ check('normalizeAttachmentSummary keeps only known shapes', () => {
   assert.deepEqual(normalizeAttachmentSummary([{ kind: 'file' }]), [{ kind: 'file', name: '文件', bytes: 0 }])
 })
 
+check('normalizeAttachmentSummary keeps durable attachment ids', () => {
+  const summary = normalizeAttachmentSummary([
+    { kind: 'image', name: 'shot.png', mediaType: 'image/png', bytes: 12, width: 4, height: 3, attachmentId: 'img-1' },
+    { kind: 'file', name: 'notes.txt', bytes: 3, attachmentId: 'file-1' },
+    { kind: 'file', name: 'old.txt', bytes: 1 },
+  ])
+  assert.equal(summary[0].attachmentId, 'img-1')
+  assert.equal(summary[1].attachmentId, 'file-1')
+  assert.equal(summary[2].attachmentId, undefined)
+})
+
+check('replayRefOf rebuilds durable refs and refuses legacy rows', () => {
+  assert.deepEqual(
+    replayRefOf({ kind: 'image', name: 'shot.png', mediaType: 'image/png', bytes: 12, width: 4, height: 3, attachmentId: 'img-1' }),
+    { kind: 'image', ref: { attachmentId: 'img-1', mediaType: 'image/png', bytes: 12, width: 4, height: 3, name: 'shot.png' } },
+  )
+  assert.deepEqual(
+    replayRefOf({ kind: 'file', name: 'notes.txt', bytes: 3, attachmentId: 'file-1' }),
+    { kind: 'file', ref: { attachmentId: 'file-1', name: 'notes.txt', bytes: 3 } },
+  )
+  assert.equal(replayRefOf({ kind: 'file', name: 'notes.txt', bytes: 3 }), undefined)
+  assert.equal(replayRefOf({ kind: 'image', mediaType: 'image/png', bytes: 12, width: 0, height: 0, attachmentId: 'img-1' }), undefined)
+})
+
 // ------------------------------------------------------- record round trip
 
 const home = await mkdtemp(join(tmpdir(), 'btw-attach-check-'))
 process.env.DSH_HOME = home
-const { appendRecord, readPage, setTail } = await import('../lib/store.js')
+const { appendRecord, findRecord, readPage, replaceRecord, setTail, RECORD_ATTEMPTS_LIMIT } = await import('../lib/store.js')
 
 const sessionId = 'session-attachment-check'
 const summary = [
@@ -176,6 +201,86 @@ await appendRecord(sessionId, {
 })
 const legacy = await readPage(sessionId, {})
 assert.deepEqual(legacy.records[1].attachments, [])
+checks += 1
+
+// ------------------------------------------------- retry: attempts + replay ids
+
+const retrySession = 'session-retry-check'
+const retrySummary = [
+  { kind: 'image', name: 'shot.png', mediaType: 'image/png', bytes: 100, width: 10, height: 8, attachmentId: 'img-1' },
+  { kind: 'file', name: 'notes.txt', bytes: 12, attachmentId: 'file-1' },
+]
+assert.equal(await appendRecord(retrySession, {
+  at: '2026-12-02T00:00:00.000Z',
+  question: '重试我',
+  answer: '第一版',
+  error: '',
+  provider: 'p1',
+  model: 'm1',
+  effort: 'high',
+  seq: 1,
+  anchor: 'a1',
+  attachments: retrySummary,
+}), true)
+const retryId = (await readPage(retrySession, {})).records[0].id
+assert.deepEqual((await readPage(retrySession, {})).records[0].attempts, [])
+assert.deepEqual((await readPage(retrySession, {})).records[0].attachments, retrySummary)
+checks += 1
+
+assert.equal((await replaceRecord(retrySession, retryId, {
+  answer: '第二版', error: '', provider: 'p2', model: 'm2', effort: 'low', seq: 2, anchor: 'a2',
+})).ok, true)
+let current = (await readPage(retrySession, {})).records[0]
+assert.equal(current.answer, '第二版')
+assert.equal(current.error, '')
+assert.equal(current.provider, 'p2')
+assert.equal(current.model, 'm2')
+assert.equal(current.effort, 'low')
+assert.equal(current.at, '2026-12-02T00:00:00.000Z')
+assert.equal(current.question, '重试我')
+assert.deepEqual(current.attachments, retrySummary)
+assert.deepEqual(current.attempts, [{ a: '第一版', error: '', provider: 'p1', model: 'm1', effort: 'high' }])
+checks += 1
+
+// The cap keeps the newest five superseded answers.
+for (let index = 0; index < 7; index += 1) {
+  await replaceRecord(retrySession, retryId, {
+    answer: `v${index}`, error: '', provider: 'p', model: 'm', effort: '', seq: 3 + index, anchor: `a${index}`,
+  })
+}
+current = (await readPage(retrySession, {})).records[0]
+assert.equal(current.answer, 'v6')
+assert.equal(current.attempts.length, RECORD_ATTEMPTS_LIMIT)
+assert.deepEqual(current.attempts.map((attempt) => attempt.a), ['v1', 'v2', 'v3', 'v4', 'v5'])
+checks += 1
+
+// A tail rewrite keeps both the attempts and the durable attachment ids.
+assert.equal(await setTail(retrySession, retryId, true), true)
+current = (await readPage(retrySession, {})).records[0]
+assert.equal(current.tail, true)
+assert.equal(current.attempts.length, RECORD_ATTEMPTS_LIMIT)
+assert.deepEqual(current.attachments, retrySummary)
+checks += 1
+
+// findRecord is the lookup the retry route uses.
+assert.equal((await findRecord(retrySession, retryId)).answer, 'v6')
+assert.equal(await findRecord(retrySession, 'no-such-record'), undefined)
+checks += 1
+
+// Replacing a failed record keeps the failure as its first attempt.
+const failedSession = 'session-retry-failed'
+assert.equal(await appendRecord(failedSession, {
+  at: '2026-12-02T00:00:02.000Z', question: '失败重试', answer: '', error: 'btw: boom',
+  provider: 'p', model: 'm', effort: '', seq: 1, anchor: 'z',
+}), true)
+const failedId = (await readPage(failedSession, {})).records[0].id
+assert.equal((await replaceRecord(failedSession, failedId, {
+  answer: '修好了', error: '', provider: 'p', model: 'm', effort: '', seq: 2, anchor: 'z2',
+})).ok, true)
+const fixed = (await readPage(failedSession, {})).records[0]
+assert.equal(fixed.answer, '修好了')
+assert.equal(fixed.error, '')
+assert.deepEqual(fixed.attempts, [{ a: '', error: 'btw: boom', provider: 'p', model: 'm', effort: '' }])
 checks += 1
 
 await rm(home, { recursive: true, force: true })
