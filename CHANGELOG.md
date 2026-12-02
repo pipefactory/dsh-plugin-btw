@@ -6,6 +6,30 @@
 
 本仓库的版本以 git tag `vX.Y.Z` 标记，完整发版记录在运营仓库的 `releases/` 下；`0.4.26` 的日期是**入库日**，不是上游发版日。更早版本的变化见文末「沿革」。
 
+## [0.8.0] - 2026-12-03
+
+`0.8.0` 给随问加了原地重试：对答案不满意时，页脚「重试」用同一个问题重新生成，覆盖当前记录的答案，旧答案保存在 `attempts`（最多 5 份）；带附件的记录按 durable `attachmentId` 重放附件，不用重挂。错误态也走同一条路径，不再追加新记录或重开胶囊。
+
+### 需动作
+
+- 升级后重启 `dsh web` 并强刷页面；无数据迁移。
+- 旧记录（0.7.1 及以前）没有 `attachmentId`：重试照常，但会提示「本次没有带附件」，答案可能不再引用附件。
+- 若之后降级到 0.7.1，旧版 `setTail` 重写会丢掉 `attempts`/`attachmentId`；降级前先备份 `storages/btw/`。
+
+### 新增
+
+- 页脚「重试」：`done`/`error` 都出现，流式中隐藏；原地重生成答案，旧答案进 `attempts`（≤5），tooltip 显示次数；错误态成功后红条变答案。
+- 附件重放：记录里的 `attachments[].attachmentId` 让 Host 在重试时重建 `ImageAttachmentRef`/`FileAttachmentRef`，图片直接挂回、文本文件重新 `readFileStream` 内联；未存 id 的旧记录会给出 warning。
+- `/api/btw.ask` 可选 `retryOf`（目标记录 id，与 `attachments` 互斥）；重试的历史重放跳过同 `question` 的旧记录。
+- 失败/中断恢复旧答案、记录不改；`重试失败` 通过卡片下方 action-error 面板给出；重试中禁用复制/附件/段尾。
+
+### 变更
+
+- jsonl `v` 仍为 1，新增可选 `attempts` 与 `attachments[].attachmentId`；`/api/btw.history`、`/api/btw.tail` 返回 `attemptCount`（不返回 attempts 原文）。
+- `replaceRecord` 在会话写队列里 temp+rename 重写；`setTail`/`normalizeRecord`/`serializeRecord` 保留新字段。
+- 删除 `reopenCapsule` 和追加式 `retry`；`conversation.input.for(...).beginCommand` 不再被本插件使用。
+- 插件管理器描述补「原地重试 / 附件重放」。
+
 ## [0.7.1] - 2026-11-30
 
 `0.7.1` 修 0.7.0 的回归：客户端半的模块工厂 id 没跟着包名改成 scoped 名，浏览器里整块客户端半被模块系统丢弃，`/` 菜单与 `/bt` 都不再有「随问」。Host 半、`/api/btw.*` 路由与记录一直正常。
