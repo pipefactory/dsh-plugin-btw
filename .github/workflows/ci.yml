@@ -22,6 +22,8 @@ jobs:
         run: node --check lib/index.js lib/client.js lib/store.js lib/attachments.js
       - name: attachments self-check
         run: node scripts/attachments-check.mjs
+      - name: module id matches package name
+        run: node scripts/module-id-check.mjs
 
   checkout-sync:
     name: checkout-sync
