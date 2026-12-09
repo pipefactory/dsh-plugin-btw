@@ -203,6 +203,55 @@ const legacy = await readPage(sessionId, {})
 assert.deepEqual(legacy.records[1].attachments, [])
 checks += 1
 
+// ---------------------------------------------------- auto tail (issue #44)
+
+// A record can be born as a segment end; the omitted flag keeps the old shape.
+assert.equal(legacy.records[1].tail, false)
+checks += 1
+
+const autoTailSession = 'session-auto-tail-check'
+assert.equal(await appendRecord(autoTailSession, {
+  at: '2026-12-10T00:00:00.000Z',
+  question: '默认段尾',
+  answer: '收到',
+  error: '',
+  provider: 'p',
+  model: 'm',
+  effort: '',
+  seq: 1,
+  anchor: 'at',
+  tail: true,
+}), true)
+const bornTailed = await readPage(autoTailSession, {})
+assert.equal(bornTailed.records[0].tail, true)
+checks += 1
+
+// A failure can close a segment too: the boundary describes the question, not
+// whether the answer arrived.
+assert.equal(await appendRecord(autoTailSession, {
+  at: '2026-12-10T00:00:01.000Z',
+  question: '失败的提问',
+  answer: '',
+  error: 'btw: boom',
+  provider: 'p',
+  model: 'm',
+  effort: '',
+  seq: 2,
+  anchor: 'af',
+  tail: true,
+}), true)
+const withFailure = await readPage(autoTailSession, {})
+assert.equal(withFailure.records[1].tail, true)
+checks += 1
+
+// A retry rewrites the answer in place and must not drop the boundary.
+const autoTailId = bornTailed.records[0].id
+assert.equal((await replaceRecord(autoTailSession, autoTailId, {
+  answer: '第二版', error: '', provider: 'p', model: 'm', effort: '', seq: 3, anchor: 'a2',
+})).ok, true)
+assert.equal((await readPage(autoTailSession, {})).records[0].tail, true)
+checks += 1
+
 // ------------------------------------------------- retry: attempts + replay ids
 
 const retrySession = 'session-retry-check'
