@@ -1,7 +1,7 @@
 {
   "name": "@pipefactory/dsh-plugin-btw",
   "version": "0.11.0",
-  "description": "A side-question card for DSH: ask inside the composer, read the answer in a floating card, never touch the transcript. A question can carry composer attachments — text files are inlined into the prompt, images become image blocks. Every exchange is kept in storages/btw/<sessionId>.jsonl; the card browses them as a matrix, each exchange is marked as a segment tail by default (unmark it to keep it as follow-up context), and any exchange can be written to a temp markdown file and attached to the composer, or downloaded from the browser with a long press. A retry regenerates an answer in place, keeping the replaced versions, and the record's attachments are replayed without uploading them again. Superseded answers can be flipped through in the version strip between the question and the answer (read-only; closing returns to the current answer); copy, export and download follow the version on screen, and only the current answer keeps the unsuffixed file name.",
+  "description": "在 DSH 的输入框里旁问一句，答案进浮层卡片——不打断主 Agent，也不进对话和会话日志。支持附件、历史矩阵、段尾追问、答案版本切换与 markdown 导出。",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -36,8 +36,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/pipefactory/dsh-plugin-btw.git",
-    "directory": "codebase"
+    "url": "git+https://github.com/pipefactory/dsh-plugin-btw.git"
   },
   "homepage": "https://github.com/pipefactory/dsh-plugin-btw#readme",
   "bugs": {
@@ -48,6 +47,7 @@
     "dsh-plugin",
     "deepseek-harness",
     "side-question",
+    "btw",
     "web"
   ],
   "author": "pipefactory (https://github.com/pipefactory)",
