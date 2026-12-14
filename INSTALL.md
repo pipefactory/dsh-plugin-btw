@@ -6,12 +6,12 @@
 
 | 项 | 要求 |
 |---|---|
-| DSH | 作者在 `0.2.2-rc.5`（Web GUI）上验证通过；其它版本未验证 |
+| DSH | `0.3.0-rc.2` 与 `0.2.2-rc.5`（Web GUI）的既有功能验证通过；主对话选区的「随问」入口只在宿主提供公开子槽 `conversation.chat.selection-actions` 的版本出现（`0.3.0-rc.2` 有，`0.2.2-rc.5` 没有，旧版只少这个入口、其余照旧）；其它版本未验证 |
 | Node | 作者在 `26.4.0` 上验证通过；包没有 npm 运行时依赖，也没有 `engines.dsh`，宿主不会在安装或启动时挡版本 |
 | 平台 | 只声明了 `dsh.client.platform: web`；Chromium 系浏览器验证过，Firefox / Safari 未验证 |
 | 包来源 | 公开 npm 包 `@pipefactory/dsh-plugin-btw`（`npm view @pipefactory/dsh-plugin-btw version` 可查）。本地 checkout 用**绝对路径**装（改代码即时生效）；Git 地址只用于装未发布的提交 |
 
-依赖的宿主公开接口：`connection.fetch.register`、`sessions.get(...).deriveMessages()`、`llm`、`inputTriggers.registerSource`、`slots`、`conversation.createDrafts()` 与 `input.addAttachments()`、`MarkdownText`；0.6.0 起附件链路还用到 `inputTriggers` 的 `CommandClaim.attachments`、`sessions.binding()` + `conversation.input.for().setDraft/beginCommand`、`attachments.saveImages/readFileStream/imageLimits`、`fileUploads.resolve()`、`agents.get()`、`llm.resolveModelInfo().inputModalities`（全部经 `ctx.get` 可选读取）。升级 DSH 后如果插件不加载、卡片不出现、或带附件的随问报 `ATTACHMENTS_UNSUPPORTED`，先逐项核对这些签名。
+依赖的宿主公开接口：`connection.fetch.register`、`sessions.get(...).deriveMessages()`、`llm`、`inputTriggers.registerSource`、`slots`（含 0.3.0-rc.2 起声明 `conversation.chat.selection-actions` 子槽：主对话选区入口等待它出现，旧宿主没有则不显示、不报错）、`conversation.createDrafts()` 与 `input.addAttachments()`、`MarkdownText`；0.6.0 起附件链路还用到 `inputTriggers` 的 `CommandClaim.attachments`、`sessions.binding()` + `conversation.input.for().setDraft/beginCommand`、`attachments.saveImages/readFileStream/imageLimits`、`fileUploads.resolve()`、`agents.get()`、`llm.resolveModelInfo().inputModalities`（全部经 `ctx.get` 可选读取）。升级 DSH 后如果插件不加载、卡片不出现、或带附件的随问报 `ATTACHMENTS_UNSUPPORTED`，先逐项核对这些签名。
 
 ## 一、从 npm 装（推荐）
 
