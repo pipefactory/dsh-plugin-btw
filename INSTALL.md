@@ -11,7 +11,7 @@
 | 平台 | 只声明了 `dsh.client.platform: web`；Chromium 系浏览器验证过，Firefox / Safari 未验证 |
 | 包来源 | 公开 npm 包 `@pipefactory/dsh-plugin-btw`（`npm view @pipefactory/dsh-plugin-btw version` 可查）。本地 checkout 用**绝对路径**装（改代码即时生效）；Git 地址只用于装未发布的提交 |
 
-依赖的宿主公开接口：`connection.fetch.register`、`sessions.get(...).deriveMessages()`、`llm`、`inputTriggers.registerSource`、`slots`（含 0.3.0-rc.2 起声明 `conversation.chat.selection-actions` 子槽：主对话选区入口等待它出现，旧宿主没有则不显示、不报错）、`conversation.createDrafts()` 与 `input.addAttachments()`、`MarkdownText`；0.6.0 起附件链路还用到 `inputTriggers` 的 `CommandClaim.attachments`、`sessions.binding()` + `conversation.input.for().setDraft/beginCommand`、`attachments.saveImages/readFileStream/imageLimits`、`fileUploads.resolve()`、`agents.get()`、`llm.resolveModelInfo().inputModalities`（全部经 `ctx.get` 可选读取）。升级 DSH 后如果插件不加载、卡片不出现、或带附件的随问报 `ATTACHMENTS_UNSUPPORTED`，先逐项核对这些签名。
+依赖的宿主公开接口：`connection.fetch.register`、`sessions.get(...).deriveMessages()`、`llm`、`inputTriggers.registerSource`、`slots`（含 0.3.0-rc.2 起声明 `conversation.chat.selection-actions` 子槽：主对话选区入口等待它出现，旧宿主没有则不显示、不报错）、`conversation.createDrafts()` 与 `input.addAttachments()`、`MarkdownText`；0.6.0 起附件链路还用到 `inputTriggers` 的 `CommandClaim.attachments`、`sessions.binding()` + `conversation.input.for().setDraft/beginCommand`、`insertQuote()`（0.3.0-rc.2 的 `SessionInput` 公开方法，要求 plain 阶段；拿不到或返回 false 时退回 0.13.0 的纯文本回填）、`attachments.saveImages/readFileStream/imageLimits`、`fileUploads.resolve()`、`agents.get()`、`llm.resolveModelInfo().inputModalities`（全部经 `ctx.get` 可选读取）。选区提交时还守卫读取 `conversation.input.for(...).draftSnapshot.quotes`——它是 0.3.0-rc.2 输入框实例上的公开 getter，但不在 `SessionInput` 类型声明里；读不到就退化为点击时记住的种子前缀还原，刷新后原样使用宿主参数。升级 DSH 后如果插件不加载、卡片不出现、或带附件的随问报 `ATTACHMENTS_UNSUPPORTED`，先逐项核对这些签名。
 
 ## 一、从 npm 装（推荐）
 
