@@ -1,6 +1,6 @@
 {
   "name": "@pipefactory/dsh-plugin-btw",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "在 DSH 的输入框里旁问一句，答案进浮层卡片——不打断主 Agent，也不进对话和会话日志。支持附件、历史矩阵、段尾追问、答案版本切换与 markdown 导出。",
   "type": "module",
   "main": "lib/index.js",
