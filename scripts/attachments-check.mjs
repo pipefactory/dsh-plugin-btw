@@ -205,8 +205,8 @@ checks += 1
 
 // ---------------------------------------------------- auto tail (issue #44)
 
-// A record can be born as a segment end; the omitted flag keeps the old shape.
-assert.equal(legacy.records[1].tail, false)
+// A closed chain makes the next new record a segment end by itself.
+assert.equal(legacy.records[1].tail, true)
 checks += 1
 
 const autoTailSession = 'session-auto-tail-check'
